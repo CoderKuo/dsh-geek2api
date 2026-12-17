@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { Context } from '@deepseek-ai/cordis'
-import { createToolResultMessage } from '@deepseek-ai/dsh-llm'
-import { defineTool, ToolRuntime } from '@deepseek-ai/dsh-tools'
+// The 0.1.5 ToolRuntime: DSH 0.3 split it into a tools service over native and
+// PTC root registries, so this regression keeps the host it was written against.
+import { Context, createToolResultMessage, defineTool, ToolRuntime } from 'geek2api-host-v015-fixture'
 
 import { createClaudeCliAdapter } from '../src/claude-adapter.js'
 import { createClaudeCodeTool } from '../src/claude-tool.js'

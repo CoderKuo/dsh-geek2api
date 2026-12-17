@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+- **DSH 0.3 support.** DSH 0.3 refuses to install a plugin whose `@deepseek-ai/dsh-*` peer ranges exclude the running version ("incompatible … Running it may cause crashes or data loss"); 0.2.0 declared `<0.3.0-0`. The accepted range is now `>=0.1.5-rc.1 <0.4.0-0`, with cordis 4.2 and pi-ai 1.9+ (what DSH 0.3 ships) accepted alongside the older hosts.
+- On DSH 0.3 the picker lists Geek2API models only while a key is stored (the host checks the route's key on every listing); add a key under Settings → Geek2API and they appear. That check only asks whether a key is stored, so listing never waits on a group reading.
+- Development and CI now run against the DSH 0.3 host packages; the oldest host's ToolRuntime and RPC bridge stay covered through pinned 0.1.5 fixtures.
+
 ## 0.2.0
 
 - **Gateway context caps (free DeepSeek group).** When a key's group limits the input per request, Geek2API now reports `context_window` in that key's `/v1/models` (the free DeepSeek group allows 200K although DeepSeek V4.1 Flash itself takes 1M). The catalog model is narrowed to the tightest window reported by the keys that reach it — DeepSeek V4.1 Flash becomes 200K with 32K max output — so DSH compacts the session at about 100K instead of being refused at 200K. Keys whose groups report no cap leave the model unchanged. If a request still overflows, the gateway's error now uses the standard `context_length_exceeded` / `maximum context length` wording, which DSH recognizes and answers by compacting and retrying.

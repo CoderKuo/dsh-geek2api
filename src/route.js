@@ -5,12 +5,22 @@
  * @module dsh-geek2api/route
  */
 
+import { AsyncLocalStorage } from 'node:async_hooks'
+
 import { LlmError, QUOTA_EXCEEDED_CODE, resolveRetryPolicy } from '@deepseek-ai/dsh-llm'
 import { PiAiAdapter } from '@deepseek-ai/dsh-llm-pi-ai'
 
 import { DEFAULT_REASONING_LEVEL, DISPLAY_NAME, PLUGIN_ID, PROVIDER } from './constants.js'
 import { GEEK2API_MODELS, modelForHost } from './catalog.js'
 import { createGeek2APIProvider, guardKeyRotation } from './provider.js'
+
+/**
+ * Set while the adapter lists models. DSH 0.3 resolves the route's key on
+ * every listing and offers no models while it is missing; a listing only
+ * needs to know that a key is stored, so it must not wait on the group
+ * reading a request warms up first.
+ */
+const listing = new AsyncLocalStorage()
 
 /**
  * Request-level bounds from the shipped pi-ai adapter: a bounded image payload
@@ -165,7 +175,8 @@ export function createRouteAdapter({ ring, keys, hosts, fallbackSessionId, resol
   // turns still use the complete catalog, including a now-hidden model.
   return new (class extends PiAiAdapter {
     async listModels(provider) {
-      return (await super.listModels(provider)).filter(model => isModelVisible(model.id))
+      const models = await listing.run(true, () => super.listModels(provider))
+      return models.filter(model => isModelVisible(model.id))
     }
 
     /**
@@ -180,7 +191,7 @@ export function createRouteAdapter({ ring, keys, hosts, fallbackSessionId, resol
   })({
     profiles: () => current().profiles,
     resolveApiKey: async () => {
-      const active = await keys.active()
+      const active = listing.getStore() === true ? await ring.activeKey() : await keys.active()
       if (active === undefined) {
         throw new LlmError(
           'No usable Geek2API API key: add one under Settings → Geek2API, or re-enable the keys this plugin moved past. '

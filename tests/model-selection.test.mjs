@@ -8,7 +8,7 @@ import { apply, Config } from '../src/index.js'
 import { createModelSelectionController, readHiddenModels } from '../src/model-selection.js'
 import { fieldValue } from '../src/preferences.js'
 import { createRouteAdapter } from '../src/route.js'
-import { fakeCredentials } from './helpers.mjs'
+import { fakeCredentials, singleKeyRecord } from './helpers.mjs'
 
 /** Exercise both real settings seams and the registered model adapter/RPC. */
 function host({ generation = '0.2', writable = true, failWrite = false, initial = {} } = {}) {
@@ -35,7 +35,8 @@ function host({ generation = '0.2', writable = true, failWrite = false, initial 
     }
   }
   const ctx = {
-    credentials: fakeCredentials(),
+    // DSH 0.3 offers a route's models only while its key is stored.
+    credentials: fakeCredentials({ record: singleKeyRecord('sk-test-not-a-real-key') }),
     logger: { warn() {} },
     fiber: { entry: { options: { id: 'geek2api' } } },
     llm: {
@@ -170,7 +171,11 @@ test('the actual DSH LLM registry refreshes discovery atomically and keeps a pre
     isWritable: () => true,
     onChange: () => registration.replace(['geek2api']),
   })
-  const adapter = createRouteAdapter({ ring: {}, keys: {}, isModelVisible: selection.isVisible })
+  const adapter = createRouteAdapter({
+    ring: { activeKey: async () => ({ id: 'k1', key: 'sk-test-not-a-real-key' }) },
+    keys: {},
+    isModelVisible: selection.isVisible,
+  })
   registration = llm.registerAdapter(['geek2api'], adapter)
   const prepared = await adapter.prepareCall('geek2api', 'deepseek-v4.1-flash')
   const before = notifications

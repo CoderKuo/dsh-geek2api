@@ -2,8 +2,7 @@ import assert from 'node:assert/strict'
 import { createServer, request as httpRequest } from 'node:http'
 import test from 'node:test'
 
-import { Context as LegacyContext } from '@deepseek-ai/cordis'
-import { HostConnectionService as LegacyConnection, serverResponseSchema as legacyResponse } from '@deepseek-ai/dsh-client-connection'
+import { Context as LegacyContext, HostConnectionService as LegacyConnection, serverResponseSchema as legacyResponse } from 'geek2api-host-v015-fixture'
 import { Context as CurrentContext, HostConnectionService as CurrentConnection, serverResponseSchema as currentResponse } from 'geek2api-host-v020-fixture'
 
 import * as geek2api from '../src/index.js'

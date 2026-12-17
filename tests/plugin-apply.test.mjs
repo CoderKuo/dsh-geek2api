@@ -4,17 +4,18 @@ import test from 'node:test'
 import { GEEK2API_MODEL_IDS } from '../src/catalog.js'
 import { DEFAULT_API_HOSTS } from '../src/constants.js'
 import { apply, inject, name } from '../src/index.js'
-import { fakeCredentials } from './helpers.mjs'
+import { fakeCredentials, singleKeyRecord } from './helpers.mjs'
 
 /**
  * A context that records what the plugin registers. Every service this plugin
  * injects is present, so a wiring mistake in `apply()` fails here rather than
  * at the user's next boot.
  */
-function stubContext() {
+function stubContext({ keyed = true } = {}) {
   const registered = { adapters: [], directories: [], rpc: [], effects: [], tools: [] }
   const ctx = {
-    credentials: fakeCredentials(),
+    // DSH 0.3 offers a route's models only while its key is stored.
+    credentials: fakeCredentials(keyed ? { record: singleKeyRecord('sk-test-not-a-real-key') } : {}),
     injected: [],
     injectedOptions: [],
     attachments: undefined,
@@ -111,7 +112,7 @@ test('a profile without a connection service still registers the route', () => {
 })
 
 test('the RPC surface refuses key material and answers status without one', async () => {
-  const { ctx, registered } = stubContext()
+  const { ctx, registered } = stubContext({ keyed: false })
   apply(ctx)
   const handler = registered.rpc[0].handler
 

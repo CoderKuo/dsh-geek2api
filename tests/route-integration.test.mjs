@@ -41,8 +41,8 @@ test('the real adapter advertises the route under its display name', async () =>
   assert.deepEqual(adapter.providerInfo(PROVIDER), { id: PROVIDER, name: DISPLAY_NAME })
   const models = await adapter.listModels(PROVIDER)
   assert.deepEqual(models.map(model => model.id), [...GEEK2API_MODEL_IDS])
-  // Catalog reads never touch a credential.
-  assert.deepEqual(reads, [])
+  // DSH 0.3 checks the route's key once per listing and offers nothing without it.
+  assert.deepEqual(reads, ['credential'])
 })
 
 test('resolved metadata carries context, modalities, and the vendor efforts', async () => {
